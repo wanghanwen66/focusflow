@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FocusFlow</title>
+  <style>
+    :root {
+      --bg: #FFFFFF; --bg2: #F5F5F7; --bg3: #E8E8ED;
+      --text: #1D1D1F; --text2: #86868B; --text3: #A1A1A6;
+      --primary: #007AFF; --focus: #007AFF; --phone: #FFB800;
+      --border: #E5E5EA; --danger: #FF3B30;
+      --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px;
+      --f: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--f); background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px; }
+    h1 { font-size: 28px; font-weight: 700; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: var(--bg); position: sticky; top: 0; z-index: 100; }
+    .btn-icon { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--bg2); display: flex; align-items: center; justify-content: center; }
+    .divider { height: 1px; background: var(--border); margin: 0 20px; }
+    .section { padding: 20px; }
+    .section-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .card { background: var(--bg2); border-radius: var(--r-lg); padding: 20px; }
+    .weekly-card { margin: 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .weekly-label { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+    .weekly-value { font-size: 32px; font-weight: 700; }
+    .row { display: flex; gap: 12px; }
+    .data-card { flex: 1; padding: 20px; border-radius: var(--r-lg); text-align: center; }
+    .focus-card { background: linear-gradient(135deg, #E8F4FF, #D6EEFF); }
+    .phone-card { background: linear-gradient(135deg, #FFF8E8, #FFF3D0); }
+    .data-label { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+    .data-value { font-size: 24px; font-weight: 700; }
+    .timer-card { padding: 48px 24px; text-align: center; }
+    .timer-display { font-size: 64px; font-weight: 200; font-variant-numeric: tabular-nums; letter-spacing: -2px; margin-bottom: 32px; }
+    .timer-display.active { color: var(--primary); }
+    .btn { padding: 16px 56px; border-radius: var(--r-md); font-size: 17px; font-weight: 600; border: none; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 83px; background: var(--bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 1000; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 20px; cursor: pointer; }
+    .nav-icon { width: 24px; height: 24px; border-radius: 6px; background: var(--text3); }
+    .nav-item.active .nav-icon { background: var(--primary); }
+    .nav-label { font-size: 11px; font-weight: 500; color: var(--text3); }
+    .nav-item.active .nav-label { color: var(--primary); }
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: block; }
+    .back { font-size: 24px; color: var(--primary); cursor: pointer; }
+    .stats-header { display: flex; align-items: center; gap: 12px; }
+    .tabs { display: flex; background: var(--bg2); border-radius: var(--r-md); padding: 4px; margin-bottom: 24px; }
+    .tab { flex: 1; text-align: center; padding: 12px; border-radius: var(--r-sm); font-size: 15px; font-weight: 500; color: var(--text3); cursor: pointer; }
+    .tab.active { background: var(--bg); color: var(--text); font-weight: 600; }
+    .progress-section { text-align: center; margin-bottom: 32px; }
+    .progress-ring { width: 140px; height: 140px; border-radius: 50%; background: var(--bg2); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; }
+    .progress-value { font-size: 36px; font-weight: 700; }
+    .progress-label { font-size: 13px; color: var(--text2); }
+    .chart-card { background: var(--bg2); border-radius: var(--r-lg); padding: 16px; margin-bottom: 20px; }
+    .chart-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+    .chart { display: flex; justify-content: space-between; align-items: flex-end; height: 140px; }
+    .bar-group { display: flex; flex-direction: column; align-items: center; flex: 1; }
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 110px; }
+    .bar { width: 14px; border-radius: 3px; }
+    .bar.focus { background: var(--focus); }
+    .bar.phone { background: var(--phone); }
+    .bar-label { font-size: 11px; color: var(--text3); margin-top: 8px; }
+    .legend { display: flex; justify-content: center; gap: 24px; margin-top: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+    .detail-list { background: var(--bg2); border-radius: var(--r-lg); overflow: hidden; }
+    .detail-item { display: flex; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .detail-item:last-child { border-bottom: none; }
+    .detail-label { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+    .detail-value { font-size: 15px; font-weight: 600; }
+    .search-bar { background: var(--bg2); border-radius: var(--r-md); padding: 12px 16px; margin: 0 20px 16px; display: flex; align-items: center; gap: 8px; }
+    .search-input { flex: 1; border: none; background: none; font-size: 15px; outline: none; }
+    .search-input::placeholder { color: var(--text3); }
+    .filter-tabs { display: flex; gap: 8px; padding: 0 20px 16px; overflow-x: auto; }
+    .filter-tab { padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; background: var(--bg2); color: var(--text2); white-space: nowrap; }
+    .filter-tab.active { background: var(--text); color: var(--bg); }
+    .post-card { background: var(--bg2); border-radius: var(--r-lg); padding: 16px; margin: 0 20px 12px; }
+    .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .post-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .post-user { flex: 1; }
+    .post-name { font-size: 15px; font-weight: 600; }
+    .post-time { font-size: 13px; color: var(--text3); }
+    .post-content { font-size: 15px; line-height: 1.5; margin-bottom: 12px; }
+    .post-actions { display: flex; gap: 24px; }
+    .post-action { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); cursor: pointer; }
+    .post-action.liked { color: var(--danger); }
+    .fab { position: fixed; right: 20px; bottom: 103px; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; z-index: 999; cursor: pointer; }
+    .profile-header { text-align: center; padding: 24px 20px; background: var(--bg2); margin: 20px; border-radius: var(--r-lg); }
+    .profile-avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--bg); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+    .profile-name { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .profile-bio { font-size: 15px; color: var(--text2); }
+    .stats-row { display: flex; justify-content: center; margin-top: 20px; }
+    .stat-item { flex: 1; text-align: center; }
+    .stat-value { font-size: 20px; font-weight: 700; }
+    .stat-label { font-size: 13px; color: var(--text2); margin-top: 4px; }
+    .stat-divider { width: 1px; background: var(--border); }
+    .achievements-section { padding: 20px; }
+    .achievements-title { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+    .achievements-scroll { display: flex; gap: 10px; overflow-x: auto; }
+    .achievement-card { min-width: 80px; background: var(--bg2); border-radius: var(--r-md); padding: 12px; text-align: center; }
+    .achievement-icon { font-size: 28px; margin-bottom: 6px; }
+    .achievement-name { font-size: 13px; font-weight: 600; }
+    .achievement-desc { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .achievement-card.locked { opacity: 0.4; }
+    .menu-list { margin: 0 20px; background: var(--bg2); border-radius: var(--r-lg); overflow: hidden; }
+    .menu-item { display: flex; align-items: center; padding: 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-icon { width: 24px; height: 24px; border-radius: 6px; background: var(--bg3); margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .menu-label { flex: 1; font-size: 15px; }
+    .menu-arrow { font-size: 20px; color: var(--text3); }
+    .menu-item.danger .menu-label { color: var(--danger); }
+    .whitelist-desc { background: var(--bg2); border-radius: var(--r-md); padding: 16px; margin: 20px; text-align: center; font-size: 13px; color: var(--text2); }
+    .whitelist-section { padding: 0 20px; }
+    .whitelist-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .whitelist-card { background: var(--bg2); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 20px; }
+    .whitelist-item { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .whitelist-item:last-child { border-bottom: none; }
+    .whitelist-app-icon { width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--bg); margin-right: 12px; display: flex; align-items: center; justify-content: center; }
+    .whitelist-app-name { flex: 1; font-size: 15px; }
+    .whitelist-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; font-weight: 700; }
+    .whitelist-check.active { background: var(--primary); border-color: var(--primary); }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: flex-end; }
+    .modal-overlay.show { display: flex; }
+    .modal-content { background: var(--bg); width: 100%; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); }
+    .modal-title { font-size: 17px; font-weight: 600; }
+    .modal-close { font-size: 24px; color: var(--primary); cursor: pointer; }
+    .add-btn { font-size: 17px; color: var(--primary); font-weight: 500; cursor: pointer; }
+    .post-textarea { width: 100%; min-height: 120px; border: none; font-size: 17px; font-family: var(--f); resize: none; outline: none; padding: 16px 20px; }
+  </style>
+</head>
+<body>
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="header"><h1>FocusFlow</h1><div class="btn-icon">🔔</div></div>
+    <div class="card weekly-card" onclick="showPage('statistics')">
+      <div><div class="weekly-label">本周专注时长</div><div class="weekly-value" id="weeklyTime">0h 0m</div></div>
+      <div class="btn-icon">📊</div>
+    </div>
+    <div class="divider"></div>
+    <div class="section">
+      <div class="section-title">今日数据</div>
+      <div class="row">
+        <div class="data-card focus-card"><div class="data-label">专注</div><div class="data-value" id="todayFocus">0m</div></div>
+        <div class="data-card phone-card"><div class="data-label">手机</div><div class="data-value" id="todayPhone">0m</div></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="section">
+      <div class="section-title">专注计时</div>
+      <div class="card timer-card">
+        <div class="timer-display" id="timer">25:00</div>
+        <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">开始专注</button>
+      </div>
+    </div>
+  </div>
+  <!-- STATISTICS -->
+  <div class="page" id="page-statistics">
+    <div class="header"><div class="stats-header"><span class="back" onclick="showPage('home')">←</span><h1>专注统计</h1></div></div>
+    <div class="section">
+      <div class="tabs"><div class="tab active" data-tab="today" onclick="switchTab(this)">今日</div><div class="tab" data-tab="week" onclick="switchTab(this)">本周</div><div class="tab" data-tab="month" onclick="switchTab(this)">本月</div></div>
+      <div class="progress-section"><div class="progress-ring"><span class="progress-value" id="progressValue">68%</span></div><div class="progress-label" id="progressLabel">4h 23m / 6h 30m</div></div>
+      <div class="chart-card"><div class="chart-title">专注分布</div><div class="chart" id="chart"></div><div class="legend"><div class="legend-item"><div class="legend-dot" style="background:var(--focus)"></div><span>专注时长</span></div><div class="legend-item"><div class="legend-dot" style="background:var(--phone)"></div><span>手机时长</span></div></div></div>
+      <div class="detail-list"><div class="detail-item"><div class="detail-label"><div class="legend-dot" style="background:var(--focus)"></div>专注时长</div><span class="detail-value" id="detailFocus">4h 23m</span></div><div class="detail-item"><div class="detail-label"><div class="legend-dot" style="background:var(--phone)"></div>手机时长</div><span class="detail-value" id="detailPhone">47m</span></div><div class="detail-item"><div class="detail-label">打断次数</div><span class="detail-value" id="interruptions">12次</span></div></div>
+    </div>
+  </div>
+  <!-- COMMUNITY -->
+  <div class="page" id="page-community">
+    <div class="header"><h1>社区</h1><div class="btn-icon">🔍</div></div>
+    <div class="search-bar"><div class="btn-icon">🔍</div><input type="text" class="search-input" placeholder="搜索用户或内容..."></div>
+    <div class="filter-tabs"><div class="filter-tab active">推荐</div><div class="filter-tab">最新</div><div class="filter-tab">关注</div><div class="filter-tab">专注</div><div class="filter-tab">学习</div></div>
+    <div id="postList"></div>
+    <div class="fab" onclick="showPostModal()">+</div>
+  </div>
+  <!-- PROFILE -->
+  <div class="page" id="page-profile">
+    <div class="header"><div></div><h1>我的</h1><div class="btn-icon" onclick="showPage('settings')">⚙️</div></div>
+    <div class="profile-header"><div class="profile-avatar">👤</div><div class="profile-name">用户</div><div class="profile-bio">学生</div><div class="stats-row"><div class="stat-item"><div class="stat-value" id="totalFocus">0h</div><div class="stat-label">专注时长</div></div><div class="stat-divider"></div><div class="stat-item"><div class="stat-value" id="checkDays">0</div><div class="stat-label">打卡天</div></div><div class="stat-divider"></div><div class="stat-item"><div class="stat-value" id="consecutiveDays">0</div><div class="stat-label">连续天</div></div></div></div>
+    <div class="achievements-section"><div class="achievements-title">成就</div><div class="achievements-scroll"><div class="achievement-card"><div class="achievement-icon">🌟</div><div class="achievement-name">新秀</div><div class="achievement-desc">首次专注</div></div><div class="achievement-card"><div class="achievement-icon">🔥</div><div class="achievement-name">坚持</div><div class="achievement-desc">连续7天</div></div><div class="achievement-card"><div class="achievement-icon">🎯</div><div class="achievement-name">大师</div><div class="achievement-desc">100小时</div></div><div class="achievement-card locked"><div class="achievement-icon">🔒</div><div class="achievement-name">闪电</div><div class="achievement-desc">2小时+</div></div><div class="achievement-card locked"><div class="achievement-icon">🔒</div><div class="achievement-name">学者</div><div class="achievement-desc">50天打卡</div></div></div></div>
+    <div class="menu-list"><div class="menu-item" onclick="showPage('whitelist')"><div class="menu-icon">📱</div><span class="menu-label">应用白名单</span><span class="menu-arrow">›</span></div><div class="menu-item"><div class="menu-icon">🏆</div><span class="menu-label">成就</span><span class="menu-arrow">›</span></div><div class="menu-item"><div class="menu-icon">💬</div><span class="menu-label">关于我们</span><span class="menu-arrow">›</span></div><div class="menu-item"><div class="menu-icon">📖</div><span class="menu-label">使用帮助</span><span class="menu-arrow">›</span></div><div class="menu-item danger"><div class="menu-icon">🚪</div><span class="menu-label">退出登录</span></div></div>
+  </div>
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="header"><div class="stats-header"><span class="back" onclick="showPage('profile')">←</span><h1>设置</h1></div></div>
+    <div class="section">
+      <div class="menu-list" style="margin:0">
+        <div class="menu-item"><div class="menu-icon">🔔</div><span class="menu-label">通知设置</span><span class="menu-arrow">›</span></div>
+        <div class="menu-item"><div class="menu-icon">⏰</div><span class="menu-label">专注提醒</span><span class="menu-arrow">›</span></div>
+        <div class="menu-item"><div class="menu-icon">🌙</div><span class="menu-label">勿扰模式</span><span class="menu-arrow">›</span></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="menu-list" style="margin:0">
+        <div class="menu-item"><div class="menu-icon">🔒</div><span class="menu-label">隐私设置</span><span class="menu-arrow">›</span></div>
+        <div class="menu-item"><div class="menu-icon">☁️</div><span class="menu-label">数据同步</span><span class="menu-arrow">›</span></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="menu-list" style="margin:0">
+        <div class="menu-item"><div class="menu-icon">ℹ️</div><span class="menu-label">关于我们</span><span class="menu-arrow">›</span></div>
+        <div class="menu-item"><div class="menu-icon">📖</div><span class="menu-label">使用帮助</span><span class="menu-arrow">›</span></div>
+        <div class="menu-item"><div class="menu-icon">📋</div><span class="menu-label">用户协议</span><span class="menu-arrow">›</span></div>
+      </div>
+    </div>
+  </div>
+  <!-- WHITELIST -->
+  <div class="page" id="page-whitelist">
+    <div class="header"><div class="stats-header"><span class="back" onclick="showPage('profile')">←</span><h1>应用白名单</h1></div></div>
+    <div class="whitelist-desc">白名单中的应用不会计入手机使用时长</div>
+    <div class="whitelist-section"><div class="whitelist-title">已添加</div><div class="whitelist-card" id="whitelistAdded"></div></div>
+    <div class="whitelist-section"><div class="whitelist-title">推荐应用</div><div class="whitelist-card" id="whitelistRecommend"></div></div>
+  </div>
+  <!-- NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" data-page="home" onclick="showPage('home')"><div class="nav-icon"></div><span class="nav-label">首页</span></div>
+    <div class="nav-item" data-page="community" onclick="showPage('community')"><div class="nav-icon"></div><span class="nav-label">社区</span></div>
+    <div class="nav-item" data-page="profile" onclick="showPage('profile')"><div class="nav-icon"></div><span class="nav-label">我的</span></div>
+  </div>
+  <!-- POST MODAL -->
+  <div class="modal-overlay" id="postModal"><div class="modal-content"><div class="modal-header"><span class="modal-close" onclick="hidePostModal()">×</span><span class="modal-title">发布打卡</span><span class="add-btn" onclick="submitPost()">发布</span></div><textarea class="post-textarea" id="postContent" placeholder="分享你的专注时光..."></textarea></div></div>
+  <script>
+    const state={isFocusing:false,remainingTime:1500,focusDuration:1500,todayFocus:0,todayPhone:0,weekFocus:0,interruptions:0,checkInDays:0,consecutiveDays:0,whitelist:['微信','QQ','钉钉','飞书']};
+    let timerInterval=null,currentTab='today';
+    const mockPosts=[{id:1,name:'小明',avatar:'👨',content:'刚刚专注了 2h30m，效率拉满！💪 #第15天 #坚持',time:'刚刚',likes:128,comments:12},{id:2,name:'小红',avatar:'👩',content:'今日专注 4h，终于把项目肝完了！🎉 #早起打卡',time:'10分钟前',likes:89,comments:5},{id:3,name:'程序员张',avatar:'👨‍💻',content:'专注coding 6小时，写了2000行代码成就感满满！',time:'30分钟前',likes:256,comments:32}];
+    const recommendApps=['支付宝','淘宝','京东','抖音','快手','B站','网易云音乐','喜马拉雅'];
+    function formatTime(s){const m=Math.floor(s/60),sec=s%60;return`${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;}
+    function formatDur(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h>0?`${h}h ${m}m`:`${m}m`;}
+    function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));document.querySelector(`.nav-item[data-page="${p}"]`)?.classList.add('active');if(p==='statistics')renderChart();if(p==='community')renderPosts();if(p==='whitelist')renderWhitelist();}
+    function toggleTimer(){if(state.isFocusing){state.isFocusing=false;clearInterval(timerInterval);state.remainingTime=state.focusDuration;document.getElementById('timer').textContent=formatTime(state.remainingTime);document.getElementById('timer').classList.remove('active');document.getElementById('startBtn').textContent='开始专注';document.getElementById('startBtn').className='btn btn-primary';}else{state.isFocusing=true;document.getElementById('timer').classList.add('active');document.getElementById('startBtn').textContent='停止专注';document.getElementById('startBtn').className='btn btn-danger';timerInterval=setInterval(()=>{state.remainingTime--;document.getElementById('timer').textContent=formatTime(state.remainingTime);if(state.remainingTime<=0){clearInterval(timerInterval);state.todayFocus+=state.focusDuration;state.weekFocus+=state.focusDuration;state.checkInDays++;alert('专注完成！');toggleTimer();updateDisplay();}},1000);}}
+    function updateDisplay(){document.getElementById('todayFocus').textContent=formatDur(state.todayFocus);document.getElementById('todayPhone').textContent=formatDur(state.todayPhone);document.getElementById('weeklyTime').textContent=formatDur(state.weekFocus);document.getElementById('totalFocus').textContent=formatDur(state.todayFocus);document.getElementById('checkDays').textContent=state.checkInDays;document.getElementById('consecutiveDays').textContent=state.consecutiveDays;}
+    function switchTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');currentTab=t.dataset.tab;renderChart();}
+    const chartData={today:{focus:4.38,phone:0.78,total:6.5},week:{focus:32,phone:8,total:40},month:{focus:120,phone:30,total:150}};
+    function renderChart(){const d=chartData[currentTab],pct=Math.round(d.focus/d.total*100);document.getElementById('progressValue').textContent=pct+'%';document.getElementById('progressLabel').textContent=`${formatDur(d.focus*3600)} / ${formatDur(d.total*3600)}`;document.getElementById('detailFocus').textContent=formatDur(d.focus*3600);document.getElementById('detailPhone').textContent=formatDur(d.phone*3600);const days=['一','二','三','四','五','六','日'],fData=[4.5,3.2,5.1,2.8,4.0,3.5,4.2],pData=[0.8,1.2,0.5,1.5,0.7,0.9,0.6],max=Math.max(...fData,...pData);document.getElementById('chart').innerHTML=days.map((day,i)=>`<div class="bar-group"><div class="bars"><div class="bar focus" style="height:${(fData[i]/max)*100}px"></div><div class="bar phone" style="height:${(pData[i]/max)*100}px"></div></div><div class="bar-label">${day}</div></div>`).join('');}
+    function renderPosts(){document.getElementById('postList').innerHTML=mockPosts.map(p=>`<div class="post-card"><div class="post-header"><div class="post-avatar">${p.avatar}</div><div class="post-user"><div class="post-name">${p.name}</div><div class="post-time">${p.time}</div></div></div><div class="post-content">${p.content}</div><div class="post-actions"><div class="post-action" onclick="this.classList.toggle('liked')"><span>👍</span><span>${p.likes}</span></div><div class="post-action"><span>💬</span><span>${p.comments}</span></div><div class="post-action"><span>↗️</span><span>转发</span></div></div></div>`).join('');}
+    function renderWhitelist(){document.getElementById('whitelistAdded').innerHTML=state.whitelist.map(a=>`<div class="whitelist-item" onclick="toggleWhitelist('${a}')"><div class="whitelist-app-icon">📱</div><div class="whitelist-app-name">${a}</div><div class="whitelist-check active">✓</div></div>`).join('');document.getElementById('whitelistRecommend').innerHTML=recommendApps.filter(a=>!state.whitelist.includes(a)).map(a=>`<div class="whitelist-item" onclick="toggleWhitelist('${a}')"><div class="whitelist-app-icon">📱</div><div class="whitelist-app-name">${a}</div><div class="whitelist-check">+</div></div>`).join('');}
+    function toggleWhitelist(a){if(state.whitelist.includes(a)){state.whitelist=state.whitelist.filter(x=>x!==a);}else{state.whitelist.push(a);}renderWhitelist();}
+    function showPostModal(){document.getElementById('postModal').classList.add('show');}
+    function hidePostModal(){document.getElementById('postModal').classList.remove('show');document.getElementById('postContent').value='';}
+    function submitPost(){const c=document.getElementById('postContent').value.trim();if(c){mockPosts.unshift({id:Date.now(),name:'我',avatar:'👤',content:c,time:'刚刚',likes:0,comments:0});renderPosts();hidePostModal();}}
+    renderPosts();renderWhitelist();
+  </script>
+</body>
+</html>
